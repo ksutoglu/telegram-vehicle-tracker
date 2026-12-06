@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    html, body { margin: 0; height: 100%; font-family: system-ui, sans-serif; }
+    #map { position: absolute; inset: 0 320px 0 0; }
+    #panel { position: absolute; top: 0; right: 0; bottom: 0; width: 320px; overflow-y: auto;
+             background: #fff; border-left: 1px solid #e5e7eb; }
+    h1 { font-size: 18px; margin: 16px; }
+    .v { padding: 10px 16px; border-top: 1px solid #f1f5f9; cursor: pointer; }
+    .v:hover { background: #f8fafc; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
+    .on { background: #16a34a; } .off { background: #9ca3af; }
+    small { color: #6b7280; }
+    @media (max-width: 700px) { #map { inset: 0 0 40% 0; } #panel { top: 60%; width: 100%; } }
+  </style>
+</head>
+<body>
+  <div id="map"></div>
+  <div id="panel"><h1>🚗 Araç Takip</h1><div id="list"></div></div>
+  <script>
+    const map = L.map('map').setView([39.0, 35.0], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      { attribution: '© OpenStreetMap' }).addTo(map);
+    const markers = {};
+    let route, fitted = false;
+
+    function render(vehicles) {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      vehicles.forEach(v => {
+        const pos = [v.lat, v.lng];
+        const label = `<b>${v.plate}</b><br>${v.driver}<br><small>${new Date(v.updated).toLocaleString()}</small>`;
+        if (markers[v.plate]) markers[v.plate].setLatLng(pos).setPopupContent(label);
+        else markers[v.plate] = L.marker(pos).addTo(map).bindPopup(label);
+
+        const el = document.createElement('div');
+        el.className = 'v';
+        el.innerHTML = `<span class="dot ${v.online ? 'on' : 'off'}"></span><b>${v.plate}</b> — ${v.driver}
+                        <br><small>${new Date(v.updated).toLocaleString()}</small>`;
+        el.onclick = () => showRoute(v);
+        list.appendChild(el);
+      });
+      if (!fitted && vehicles.length) {
+        map.fitBounds(vehicles.map(v => [v.lat, v.lng]), { padding: [40, 40], maxZoom: 14 });
+        fitted = true;
+      }
+    }
+
+    function showRoute(v) {
+      map.setView([v.lat, v.lng], 14);
+      markers[v.plate].openPopup();
+      google.script.run.withSuccessHandler(points => {
+        if (route) map.removeLayer(route);
+        if (points.length > 1) route = L.polyline(points, { color: '#2563eb', weight: 4 }).addTo(map);
+      }).getRoute(v.plate, 6);
+    }
+
+    function refresh() { google.script.run.withSuccessHandler(render).getVehicles(); }
+    refresh();
+    setInterval(refresh, 15000);
+  </script>
+</body>
+</html>
