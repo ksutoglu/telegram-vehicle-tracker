@@ -1,5 +1,5 @@
 /**
- * Araç Takip — Vehicle tracking with Telegram live location + Google Sheets.
+ * Telegram Vehicle Tracker — Vehicle tracking with Telegram live location + Google Sheets.
  *
  * Flow:
  *   Driver shares "Live Location" with the Telegram bot
@@ -68,8 +68,8 @@ function handleLocation_(msg, isLiveUpdate) {
   // Confirm only the first share, not every live update
   if (!isLiveUpdate) {
     const text = loc.live_period
-      ? `✅ ${vehicle} için canlı konum takibi başladı.`
-      : `📍 Konum alındı. Sürekli takip için "Canlı Konum Paylaş" kullanın.`;
+      ? `✅ Live tracking started for ${vehicle}.`
+      : `📍 Location received. Use "Share Live Location" for continuous tracking.`;
     sendMessage_(msg.chat.id, text);
   }
 }
@@ -79,18 +79,18 @@ function handleCommand_(msg) {
   switch (cmd.split('@')[0]) {
     case '/start':
       sendMessage_(msg.chat.id,
-        '🚗 Araç Takip botuna hoş geldiniz.\n\n' +
-        '1) /kayit PLAKA AD SOYAD ile aracınızı kaydedin\n' +
-        '2) 📎 ▸ Konum ▸ "Canlı Konumu Paylaş" seçin\n' +
-        '/durum ile tüm araçların son durumunu görebilirsiniz.');
+        '🚗 Welcome to the Vehicle Tracker bot.\n\n' +
+        '1) Register your vehicle: /register PLATE Full Name\n' +
+        '2) Tap 📎 ▸ Location ▸ "Share My Live Location"\n' +
+        'Use /status to see the latest position of every vehicle.');
       break;
-    case '/kayit': {
-      if (args.length < 2) return sendMessage_(msg.chat.id, 'Kullanım: /kayit 34ABC123 Ad Soyad');
+    case '/register': {
+      if (args.length < 2) return sendMessage_(msg.chat.id, 'Usage: /register 34ABC123 John Smith');
       registerDriver_(msg.from.id, args[0].toUpperCase(), args.slice(1).join(' '));
-      sendMessage_(msg.chat.id, `✅ ${args[0].toUpperCase()} kaydedildi. Şimdi canlı konum paylaşabilirsiniz.`);
+      sendMessage_(msg.chat.id, `✅ ${args[0].toUpperCase()} registered. You can now share your live location.`);
       break;
     }
-    case '/durum':
+    case '/status':
       sendMessage_(msg.chat.id, statusText_());
       break;
   }
@@ -102,7 +102,7 @@ function handleCommand_(msg) {
 
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('Map')
-    .setTitle('Araç Takip')
+    .setTitle('Vehicle Tracker')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -185,9 +185,9 @@ function registerDriver_(tgId, plate, name) {
 
 function statusText_() {
   const v = getVehicles();
-  if (!v.length) return 'Henüz konum bildiren araç yok.';
+  if (!v.length) return 'No vehicle has reported a location yet.';
   return v.map(x => `${x.online ? '🟢' : '⚪'} ${x.plate} — ${x.driver}\n` +
-    `   ${Utilities.formatDate(new Date(x.updated), Session.getScriptTimeZone(), 'dd.MM HH:mm')}  ` +
+    `   ${Utilities.formatDate(new Date(x.updated), Session.getScriptTimeZone(), 'MMM d, HH:mm')}  ` +
     `https://maps.google.com/?q=${x.lat},${x.lng}`).join('\n');
 }
 

@@ -1,4 +1,4 @@
-# 🚗 Araç Takip — Vehicle Tracking with Telegram & Google Sheets
+# 🚗 Telegram Vehicle Tracker
 
 A serverless vehicle tracking system. Drivers share their **Telegram Live Location** with a bot; every position update is pushed to a **Google Apps Script Web App**, stored in **Google Sheets**, and shown on a **live map**.
 
@@ -28,8 +28,8 @@ When a user shares a live location, Telegram first sends a `message` with `locat
 - 🗺 **Live map** (Leaflet + OpenStreetMap) with online/offline status, auto-refresh every 15 s
 - 🛣 **Route history** — click a vehicle to draw its path for the last 6 hours
 - 🧾 **Full log** of every position in the `Locations` sheet (accuracy, heading, time)
-- 🪪 **Driver registration** — `/kayit 34ABC123 Ad Soyad` links a Telegram user to a plate
-- 💬 **Bot commands** — `/start`, `/kayit`, `/durum` (status of all vehicles with Google Maps links)
+- 🪪 **Driver registration** — `/register 34ABC123 John Smith` links a Telegram user to a plate
+- 💬 **Bot commands** — `/start`, `/register`, `/status` (status of all vehicles with Google Maps links)
 - 🔒 **Secret-protected webhook** and credentials stored in Script Properties
 - 🔐 `LockService` prevents write conflicts when many vehicles report at once
 
@@ -53,7 +53,7 @@ When a user shares a live location, Telegram first sends a `message` with `locat
 > After changing the code, update the **existing** deployment (Manage deployments ▸ Edit ▸ New version) so the webhook URL stays the same.
 
 ### Driver side
-1. Open the bot, send `/kayit 34ABC123 Ahmet Yılmaz`
+1. Open the bot, send `/register 34ABC123 John Smith`
 2. 📎 ▸ **Location** ▸ **Share My Live Location** (15 min / 1 h / 8 h)
 
 ## 🗂 Sheets
